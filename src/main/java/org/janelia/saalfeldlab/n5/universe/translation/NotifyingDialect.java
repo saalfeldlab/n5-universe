@@ -2,6 +2,7 @@ package org.janelia.saalfeldlab.n5.universe.translation;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import java.lang.reflect.Type;
 import java.util.Map;
 import org.janelia.saalfeldlab.n5.ContainerDialect;
@@ -117,7 +118,7 @@ final class NotifyingDialect implements ContainerDialect {
 	}
 
 	@Override
-	public JsonElement getAttributes(final N5DirectoryPath path) throws N5IOException {
+	public JsonObject getAttributes(final N5DirectoryPath path) throws N5IOException {
 		return delegate.getAttributes(path);
 	}
 

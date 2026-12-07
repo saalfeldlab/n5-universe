@@ -83,6 +83,15 @@ final class DirectoryStore implements HierarchyStore {
 	}
 
 	@Override
+	public void removeAttributesJson(final N5DirectoryPath parent, final String filename) {
+
+		// NB: does not create the directory if it does not exist
+		final Directory dir = getDirectory(parent);
+		if (dir != null)
+			dir.removeAttributes(filename);
+	}
+
+	@Override
 	public void createDirectories(final N5DirectoryPath path) {
 
 		getOrCreateDirectory(path);

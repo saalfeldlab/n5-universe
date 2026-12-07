@@ -66,6 +66,12 @@ final class Directory {
 		attributes.put(name, json);
 	}
 
+	void removeAttributes(final String name) {
+		if (attributes != null) {
+			attributes.remove(name);
+		}
+	}
+
 	String[] list() {
 		return children == null ? new String[0] : children.keySet().toArray(new String[0]);
 	}
