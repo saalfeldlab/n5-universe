@@ -191,6 +191,12 @@ public class ParallelHarvestBenchmarks {
 		}
 
 		@Override
+		public void removeAttributesJson(final N5DirectoryPath parent, final String filename) throws N5IOException {
+
+			delegate.removeAttributesJson(parent, filename);
+		}
+
+		@Override
 		public void createDirectories(final N5DirectoryPath path) throws N5IOException {
 
 			delegate.createDirectories(path);
