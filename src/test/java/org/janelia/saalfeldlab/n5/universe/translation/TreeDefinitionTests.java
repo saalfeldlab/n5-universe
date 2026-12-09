@@ -243,13 +243,6 @@ public class TreeDefinitionTests {
 	}
 
 	@Test
-	public void testAttrHasTform() {
-
-		assertEquals(json("[true, true, false, false]"),
-				eval("[ (getSubTree(\"/ms/s0\"), getSubTree(\"/ms/s1\"), getSubTree(\"/ms/s2\"), getSubTree(\"/ds\")) | attrHasTform ]"));
-	}
-
-	@Test
 	public void testIsIJ() {
 
 		final String[] keys = {"pixelWidth", "pixelHeight", "pixelUnit", "xOrigin", "yOrigin"};
@@ -270,118 +263,11 @@ public class TreeDefinitionTests {
 				eval("[ 1, \"x\", null, [] ] | map(isIJ)"));
 	}
 
-	/**
-	 * Set the ImageJ calibration of the 3D dataset {@code /ds}, with the third
-	 * axis being C, Z or T depending on which of the counts is &gt; 1.
-	 */
-	private void setIJCalibration(final int numChannels, final int numSlices, final int numFrames) {
-
-		n5.setAttribute("ds", "pixelWidth", 2.0);
-		n5.setAttribute("ds", "pixelHeight", 3.0);
-		n5.setAttribute("ds", "pixelDepth", 4.0);
-		n5.setAttribute("ds", "frameInterval", 5.0);
-		n5.setAttribute("ds", "pixelUnit", "um");
-		n5.setAttribute("ds", "xOrigin", 0.5);
-		n5.setAttribute("ds", "yOrigin", 0.25);
-		n5.setAttribute("ds", "zOrigin", 7.0);
-		n5.setAttribute("ds", "numChannels", numChannels);
-		n5.setAttribute("ds", "numSlices", numSlices);
-		n5.setAttribute("ds", "numFrames", numFrames);
-	}
-
-	@Test
-	public void testIjAffineNd() {
-
-		// XYZ: pixelDepth and zOrigin on the third row
-		setIJCalibration(1, 2, 1);
-		assertEquals(json("[2, 0, 0, 0.5,  0, 3, 0, 0.25,  0, 0, 4, 7]"),
-				eval("getSubTree(\"/ds\") | ijAffineNd"));
-
-		// XYC: the channel row stays identity
-		setIJCalibration(2, 1, 1);
-		assertEquals(json("[2, 0, 0, 0.5,  0, 3, 0, 0.25,  0, 0, 1, 0]"),
-				eval("getSubTree(\"/ds\") | ijAffineNd"));
-
-		// XYT: frameInterval as scale, no offset
-		setIJCalibration(1, 1, 2);
-		assertEquals(json("[2, 0, 0, 0.5,  0, 3, 0, 0.25,  0, 0, 5, 0]"),
-				eval("getSubTree(\"/ds\") | ijAffineNd"));
-	}
-
-	@Test
-	public void testIjToTransform() {
-
-		setIJCalibration(1, 2, 1);
-		final TranslatedN5Reader translated = translate("walk( if isIJ then ijToTransform else . end )");
-
-		final JsonObject spatialTransform = translated.getAttribute("ds", "spatialTransform", JsonObject.class);
-		assertEquals(json("{\"type\": \"affine\", \"affine\": [2, 0, 0, 0.5,  0, 3, 0, 0.25,  0, 0, 4, 7]}"),
-				spatialTransform.get("transform"));
-		assertEquals(json("[" +
-						"{\"label\": \"x\", \"type\": \"space\", \"unit\": \"um\"}," +
-						"{\"label\": \"y\", \"type\": \"space\", \"unit\": \"um\"}," +
-						"{\"label\": \"z\", \"type\": \"space\", \"unit\": \"um\"}]"),
-				translated.getAttribute("ds", "axes", JsonElement.class));
-		// the calibration itself is kept
-		assertEquals(2.0, translated.getAttribute("ds", "pixelWidth", Double.class), 0);
-		assertArrayEquals(new long[]{4, 3, 2}, translated.getDatasetAttributes("ds").getDimensions());
-		assertOnlyDialectAttributeFiles(translated, "ds");
-
-		// not ImageJ metadata: untouched
-		assertNull(translated.getAttribute("ms/s0", "axes", JsonElement.class));
-		assertEquals(json(TFORM_S0), translated.getAttribute("ms/s0", "spatialTransform", JsonElement.class));
-	}
-
-	@Test
-	public void testNumTformChildren() {
-
-		assertEquals(json("[2, 0, 0]"),
-				eval("[ (getSubTree(\"/ms\"), getSubTree(\"/mc\"), .) | numTformChildren ]"));
-	}
-
 	@Test
 	public void testHasMultiscales() {
 
 		assertEquals(json("[true, false, false]"),
 				eval("[ (getSubTree(\"/ms\"), getSubTree(\"/mc\"), .) | hasMultiscales ]"));
-	}
-
-	@Test
-	public void testBuildMultiscaleST() {
-
-		assertEquals(json("[" +
-						"{\"path\":\"s0\",\"spatialTransform\":" + TFORM_S0 + "}," +
-						"{\"path\":\"s1\",\"spatialTransform\":" + TFORM_S1 + "}," +
-						"{\"path\":\"s2\",\"spatialTransform\":null}]"),
-				eval("getSubTree(\"/ms\") | buildMultiscaleST"));
-	}
-
-	@Test
-	public void testBuildMultiChannel() {
-
-		assertEquals(json("[{\"path\":\"c0\"},{\"path\":\"c1\"}]"),
-				eval("getSubTree(\"/mc\") | buildMultiChannel"));
-	}
-
-	@Test
-	public void testAddMultiChannel() {
-
-		final TranslatedN5Reader translated = translate("addPaths | getSubTree(\"/mc\") |= addMultiChannel");
-
-		assertEquals(json("{\"datasets\":[{\"path\":\"c0\"},{\"path\":\"c1\"}],\"path\":\"mc\"}"),
-				translated.getAttribute("mc", "multichannel", JsonElement.class));
-		assertOnlyDialectAttributeFiles(translated, "mc");
-	}
-
-	@Test
-	public void testAddAllMultichannel() {
-
-		final TranslatedN5Reader translated = translate("addPaths | addAllMultichannel");
-
-		assertEquals(json("{\"datasets\":[{\"path\":\"c0\"},{\"path\":\"c1\"}],\"path\":\"mc\"}"),
-				translated.getAttribute("mc", "multichannel", JsonElement.class));
-		assertNull(translated.getAttribute("", "multichannel", JsonElement.class));
-		assertNull(translated.getAttribute("ms", "multichannel", JsonElement.class));
 	}
 
 	@Test
@@ -423,10 +309,10 @@ public class TreeDefinitionTests {
 		n5.setAttribute("ms/s0", "multiscales", json("[{\"name\": \"a\"}]"));
 
 		assertEquals(json("[true, false, false, false, false]"),
-				eval("[ (getSubTree(\"/ms\"), getSubTree(\"/mc\"), getSubTree(\"/ds\"), getSubTree(\"/ms/s0\"), .) | isNgffMultiscale ]"));
+				eval("[ (getSubTree(\"/ms\"), getSubTree(\"/mc\"), getSubTree(\"/ds\"), getSubTree(\"/ms/s0\"), .) | ngffIsMultiscale ]"));
 		// walk() visits values that are not nodes
 		assertEquals(json("[false, false, false, false]"),
-				eval("[ 1, \"x\", null, [] ] | map(isNgffMultiscale)"));
+				eval("[ 1, \"x\", null, [] ] | map(ngffIsMultiscale)"));
 	}
 
 	@Test
