@@ -7,6 +7,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.janelia.saalfeldlab.n5.N5Reader;
+import org.janelia.saalfeldlab.n5.N5Writer;
 import org.janelia.saalfeldlab.n5.universe.metadata.N5CosemMetadataParser;
 import org.janelia.saalfeldlab.n5.universe.metadata.N5CosemMultiScaleMetadata;
 import org.janelia.saalfeldlab.n5.universe.metadata.N5GenericSingleScaleMetadataParser;
@@ -16,6 +17,8 @@ import org.janelia.saalfeldlab.n5.universe.metadata.N5SingleScaleMetadataParser;
 import org.janelia.saalfeldlab.n5.universe.metadata.N5ViewerMultiscaleMetadataParser;
 import org.janelia.saalfeldlab.n5.universe.metadata.canonical.CanonicalMetadataParser;
 import org.janelia.saalfeldlab.n5.universe.metadata.ome.ngff.OmeNgffMetadataParser;
+import org.janelia.saalfeldlab.n5.zarr.v3.ZarrV3DatasetAttributes;
+import org.janelia.saalfeldlab.n5.zarr.v3.ZarrV3KeyValueWriter;
 
 public class N5MetadataUtils {
 
@@ -164,6 +167,14 @@ public class N5MetadataUtils {
 		} catch (final IOException e) {}
 
 		return null;
+	}
+	
+	public static void writeDimensionNamesIfZarr3( final N5Writer n5, final String dataset, final String[] dimensionNames ) {
+
+		// ZarrV3Dialect treats DIMENSION_NAMES_KEY as an array attribute and writes it
+		// at the root of zarr.json (not under "attributes/")
+		if (n5 instanceof ZarrV3KeyValueWriter && n5.datasetExists(dataset))
+			n5.setAttribute(dataset, ZarrV3DatasetAttributes.DIMENSION_NAMES_KEY, dimensionNames);
 	}
 
 }
