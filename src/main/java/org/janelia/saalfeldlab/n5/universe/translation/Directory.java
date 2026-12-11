@@ -3,7 +3,7 @@ package org.janelia.saalfeldlab.n5.universe.translation;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.internal.LinkedTreeMap;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.Executor;
@@ -61,7 +61,7 @@ final class Directory {
 
 	void putAttributes(final String name, final JsonElement json) {
 		if (attributes == null) {
-			attributes = new LinkedTreeMap<>();
+			attributes = new LinkedHashMap<>();
 		}
 		attributes.put(name, json);
 	}
