@@ -13,7 +13,6 @@ import org.janelia.saalfeldlab.n5.N5Reader;
 import org.janelia.saalfeldlab.n5.N5Writer;
 import org.janelia.saalfeldlab.n5.universe.factory.KeyValueRoots;
 import org.janelia.saalfeldlab.n5.universe.factory.N5Location;
-import org.janelia.saalfeldlab.n5.universe.factory.StorageFormat;
 import org.janelia.saalfeldlab.n5.universe.factory.options.N5FactoryOptions;
 import org.janelia.saalfeldlab.n5.universe.factory.options.Zarr2Options;
 import org.janelia.saalfeldlab.n5.zarr.ZarrKeyValueReader;
@@ -32,6 +31,7 @@ import software.amazon.awssdk.services.s3.S3ClientBuilder;
  * @author John Bogovic
  * @author Igor Pisarev
  */
+@Deprecated
 public class N5Factory {
 
 	private static final N5Factory FACTORY = new N5Factory();
@@ -193,7 +193,7 @@ public class N5Factory {
 	 */
 	public N5Factory preferredStorageFormat(final StorageFormat format) {
 
-		getOptions().format().preferredStorageFormat(format);
+		getOptions().format().preferredStorageFormat(format.unwrap());
 		return this;
 	}
 
@@ -305,7 +305,7 @@ public class N5Factory {
 
 		final N5Location location = N5Location.of(uri);
 		final KeyValueRoot root = KeyValueRoots.createGoogleCloud(location.containerUri(), true, getOptions().backend());
-		return openReader(location.explicitFormat(), root);
+		return factory.openReader(location.explicitFormat(), root);
 	}
 
 	/**
@@ -320,7 +320,7 @@ public class N5Factory {
 
 		final N5Location location = N5Location.of(uri);
 		final KeyValueRoot root = KeyValueRoots.createAmazonS3(location.containerUri(), true, getOptions().backend());
-		return openReader(location.explicitFormat(), root);
+		return factory.openReader(location.explicitFormat(), root);
 	}
 
 	/**
@@ -335,7 +335,7 @@ public class N5Factory {
 
 		final N5Location location = N5Location.of(uri);
 		final KeyValueRoot root = KeyValueRoots.createFileSystem(location.containerUri());
-		return openReader(location.explicitFormat(), root);
+		return factory.openReader(location.explicitFormat(), root);
 	}
 
 	/**
@@ -360,7 +360,7 @@ public class N5Factory {
 	 */
 	public N5Reader openReader(final StorageFormat format, final String uri) {
 
-		return factory.openReader(format, uri);
+		return factory.openReader(format.unwrap(), uri);
 	}
 
 	/**
@@ -373,7 +373,7 @@ public class N5Factory {
 	 */
 	public N5Reader openReader(final StorageFormat format, final URI uri) {
 
-		return factory.openReader(format, uri);
+		return factory.openReader(format.unwrap(), uri);
 	}
 
 	/**
@@ -409,7 +409,7 @@ public class N5Factory {
 			return null;
 
 		try {
-			return openReader(location.explicitFormat(), root);
+			return factory.openReader(location.explicitFormat(), root);
 		} catch (final N5Exception e) {
 			throw new N5Exception("Unable to open " + location + " as N5Reader", e);
 		}
@@ -427,7 +427,7 @@ public class N5Factory {
 	 */
 	public N5Reader openReader(@Nullable final StorageFormat format, final KeyValueRoot root) {
 
-		return factory.openReader(format, root);
+		return factory.openReader(format.unwrap(), root);
 	}
 
 
@@ -487,7 +487,7 @@ public class N5Factory {
 
 		final N5Location location = N5Location.of(uri);
 		final KeyValueRoot root = KeyValueRoots.createGoogleCloud(location.containerUri(), false, getOptions().backend());
-		return openWriter(location.explicitFormat(), root);
+		return factory.openWriter(location.explicitFormat(), root);
 	}
 
 	/**
@@ -502,7 +502,7 @@ public class N5Factory {
 
 		final N5Location location = N5Location.of(uri);
 		final KeyValueRoot root = KeyValueRoots.createAmazonS3(location.containerUri(), false, getOptions().backend());
-		return openWriter(location.explicitFormat(), root);
+		return factory.openWriter(location.explicitFormat(), root);
 	}
 
 	/**
@@ -550,7 +550,7 @@ public class N5Factory {
 			return null;
 
 		try {
-			return openWriter(location.explicitFormat(), root);
+			return factory.openWriter(location.explicitFormat(), root);
 		} catch (final N5Exception e) {
 			throw new N5Exception("Unable to open " + location + " as N5Writer", e);
 		}
@@ -566,7 +566,7 @@ public class N5Factory {
 	 */
 	public N5Writer openWriter(final StorageFormat format, final String uri) {
 
-		return factory.openWriter(format, uri);
+		return factory.openWriter(format.unwrap(), uri);
 	}
 
 	/**
@@ -579,7 +579,7 @@ public class N5Factory {
 	 */
 	public N5Writer openWriter(final StorageFormat format, final URI uri) {
 
-		return factory.openWriter(format, uri);
+		return factory.openWriter(format.unwrap(), uri);
 	}
 
 	/**
@@ -594,7 +594,7 @@ public class N5Factory {
 	 */
 	public N5Writer openWriter(@Nullable final StorageFormat format, final KeyValueRoot root) {
 
-		return factory.openWriter(format, root);
+		return factory.openWriter(format.unwrap(), root);
 	}
 
 	/**
@@ -609,7 +609,7 @@ public class N5Factory {
 	 */
 	public N5Writer openExistingWriter(@Nullable final StorageFormat storage, final KeyValueRoot root) throws N5IOException {
 
-		return factory.openExistingWriter(storage, root);
+		return factory.openExistingWriter(storage.unwrap(), root);
 	}
 
 	/**
